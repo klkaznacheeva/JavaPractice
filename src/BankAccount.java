@@ -22,7 +22,7 @@ public class BankAccount {
         Random random = new Random();
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 8; i++) {
-            sb.append(random.nextInt(10)); // цифра от 0 до 9
+            sb.append(random.nextInt(10));
         }
         return sb.toString();
     }
@@ -92,10 +92,10 @@ public class BankAccount {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true; // если ссылки совпадают
+        if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         BankAccount that = (BankAccount) o;
-        return Objects.equals(number, that.number); // сравниваем по номеру счета
+        return Objects.equals(number, that.number);
     }
 
     @Override

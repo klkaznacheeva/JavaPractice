@@ -14,7 +14,6 @@ public class Main {
 
         System.out.println("\n--- ВЫПОЛНЕНИЕ ОПЕРАЦИЙ ---");
 
-        // Пополнение счета
         boolean depositResult = acc1.deposit(1000);
         System.out.println("Операция: Пополнение счета");
         System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
@@ -24,7 +23,6 @@ public class Main {
             System.out.println("Текущий баланс: " + acc1.getBalance() + " руб.");
         }
 
-        // Снятие средств
         boolean withdrawResult1 = acc1.withdraw(500);
         System.out.println("\nОперация: Снятие наличных");
         System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
@@ -34,7 +32,6 @@ public class Main {
             System.out.println("Текущий баланс: " + acc1.getBalance() + " руб.");
         }
 
-        // Перевод между счетами
         boolean transferResult = acc1.transfer(acc2, 300);
         System.out.println("\nОперация: Перевод между счетами");
         System.out.println("Отправитель: " + acc1.getNumber() + " (Светлана)");
@@ -46,7 +43,6 @@ public class Main {
             System.out.println("Баланс Розалии: " + acc2.getBalance() + " руб.");
         }
 
-        // Попытка снятия при недостатке средств
         boolean withdrawResult2 = acc1.withdraw(500);
         System.out.println("\nОперация: Снятие наличных");
         System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
