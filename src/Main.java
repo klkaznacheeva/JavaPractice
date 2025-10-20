@@ -1,77 +1,65 @@
+
+import java.util.ArrayList;
+import java.util.List;
+
 public class Main {
     public static void main(String[] args) {
-        BankAccount acc1 = new BankAccount("Светлана");
-        BankAccount acc2 = new BankAccount("Розалия");
+        EconomyRoom economy = new EconomyRoom(101, 2, false, Prices.ECONOMY);
+        EconomyRoom eco = new EconomyRoom(105);
+        StandardRoom standard = new StandardRoom(201, 3, false, Prices.STANDARD);
+        LuxRoom lux = new LuxRoom(301, 4, false, Prices.LUX);
+        UltraLuxRoom ultra = new UltraLuxRoom(401, 5, true, Prices.ULTRALUX);
 
-        System.out.println("=== БАНКОВСКИЕ СЧЕТА ===");
-        System.out.println("Сгенерированные номера счетов:");
-        System.out.println("Светлана: " + acc1.getNumber());
-        System.out.println("Розалия:  " + acc2.getNumber());
 
-        System.out.println("\n--- НАЧАЛЬНОЕ СОСТОЯНИЕ ---");
-        System.out.println(acc1);
-        System.out.println(acc2);
 
-        System.out.println("\n--- ВЫПОЛНЕНИЕ ОПЕРАЦИЙ ---");
+        System.out.println(" Комнаты созданы ");
+        System.out.println(economy);
+        System.out.println(eco);
+        System.out.println(standard);
+        System.out.println(lux);
+        System.out.println(ultra);
 
-        boolean depositResult = acc1.deposit(1000);
-        System.out.println("Операция: Пополнение счета");
-        System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Сумма: 1000 руб.");
-        System.out.println("Статус: " + (depositResult ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (depositResult) {
-            System.out.println("Текущий баланс: " + acc1.getBalance() + " руб.");
+
+        System.out.println("\n RoomService: clean / reserve / free ");
+        HotelRoomService hotelService = new HotelRoomService();
+
+        hotelService.clean(economy);
+        hotelService.reserve(economy);
+        hotelService.free(economy);
+        hotelService.free(economy);
+
+        System.out.println("\n Исключение при повторном бронировании уже забронированной комнаты ");
+        try {
+            hotelService.reserve(ultra);
+        } catch (RoomAlreadyBookedException ex) {
+            System.out.println("Поймано исключение: " + ex.getMessage());
         }
 
-        boolean withdrawResult1 = acc1.withdraw(500);
-        System.out.println("\nОперация: Снятие наличных");
-        System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Сумма: 500 руб.");
-        System.out.println("Статус: " + (withdrawResult1 ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (withdrawResult1) {
-            System.out.println("Текущий баланс: " + acc1.getBalance() + " руб.");
+        hotelService.free(ultra);
+        hotelService.reserve(ultra);
+
+
+        System.out.println("\n 9. Один и тот же сервис работает для ЛЮБОГО подкласса Room ");
+        List<Room> mixed = new ArrayList<>();
+        mixed.add(economy);
+        mixed.add(standard);
+        mixed.add(lux);
+        mixed.add(ultra);
+
+        for (Room r : mixed) {
+            hotelService.clean(r);
         }
 
-        boolean transferResult = acc1.transfer(acc2, 300);
-        System.out.println("\nОперация: Перевод между счетами");
-        System.out.println("Отправитель: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Получатель: " + acc2.getNumber() + " (Розалия)");
-        System.out.println("Сумма: 300 руб.");
-        System.out.println("Статус: " + (transferResult ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (transferResult) {
-            System.out.println("Баланс Светланы: " + acc1.getBalance() + " руб.");
-            System.out.println("Баланс Розалии: " + acc2.getBalance() + " руб.");
-        }
+        System.out.println("\n Доп. LuxRoomService: доставка еды только для (Ultra)Lux ");
+        LuxService vip = new LuxService();
 
-        boolean withdrawResult2 = acc1.withdraw(500);
-        System.out.println("\nОперация: Снятие наличных");
-        System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Сумма: 500 руб.");
-        System.out.println("Статус: " + (withdrawResult2 ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (!withdrawResult2) {
-            System.out.println("Причина: недостаточно средств");
-            System.out.println("Доступно: " + acc1.getBalance() + " руб.");
-        }
+        vip.clean(lux);
+        vip.reserve(lux);
+        vip.foodDelivery(lux, "Филе-миньон", "Цезарь", "Эспрессо");
 
-        System.out.println("\n--- ИТОГОВОЕ СОСТОЯНИЕ ---");
-        System.out.println(acc1);
-        System.out.println(acc2);
+        vip.free(ultra);
+        vip.reserve(ultra);
+        vip.foodDelivery(ultra, "Мохито", "Тарталетки с лососем");
 
-        System.out.println("\n--- ПРОВЕРКА СРАВНЕНИЯ ОБЪЕКТОВ ---");
-        BankAccount acc3 = new BankAccount("Светлана");
-        BankAccount acc4 = new BankAccount("Светлана");
-
-        System.out.println("Номера счетов для сравнения:");
-        System.out.println("acc3: " + acc3.getNumber());
-        System.out.println("acc4: " + acc4.getNumber());
-
-        System.out.println("\nРезультаты сравнения:");
-        System.out.println("acc1.equals(acc1): " + acc1.equals(acc1));
-        System.out.println("acc1.equals(acc3): " + acc1.equals(acc3));
-        System.out.println("acc3.equals(acc4): " + acc3.equals(acc4));
-
-        System.out.println("\nХеш-коды:");
-        System.out.println("acc3: " + acc3.hashCode());
-        System.out.println("acc4: " + acc4.hashCode());
     }
 }
