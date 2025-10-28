@@ -1,77 +1,84 @@
+import java.util.function.Predicate;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.Random;
+import java.util.Arrays;
 public class Main {
     public static void main(String[] args) {
-        BankAccount acc1 = new BankAccount("Светлана");
-        BankAccount acc2 = new BankAccount("Розалия");
+        System.out.println("---Задание 1.1 Лямбда выражение для интерфейса Printable---");
+        Printable printable = () -> System.out.println("Лямбда-выражение работает!");
+        printable.print();
 
-        System.out.println("=== БАНКОВСКИЕ СЧЕТА ===");
-        System.out.println("Сгенерированные номера счетов:");
-        System.out.println("Светлана: " + acc1.getNumber());
-        System.out.println("Розалия:  " + acc2.getNumber());
+        System.out.println("---Задание 1.2 Проверка пустой строки---");
 
-        System.out.println("\n--- НАЧАЛЬНОЕ СОСТОЯНИЕ ---");
-        System.out.println(acc1);
-        System.out.println(acc2);
+        Predicate<String> validString =
+                ((Predicate<String>) str -> str != null)
+                        .and(str -> !str.isEmpty());
+        String s1 = null;
+        String s2 = "";
+        String s3 = "Java";
 
-        System.out.println("\n--- ВЫПОЛНЕНИЕ ОПЕРАЦИЙ ---");
+        System.out.println("s1 → " + validString.test(s1));
+        System.out.println("s2 → " + validString.test(s2));
+        System.out.println("s3 → " + validString.test(s3));
 
-        boolean depositResult = acc1.deposit(1000);
-        System.out.println("Операция: Пополнение счета");
-        System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Сумма: 1000 руб.");
-        System.out.println("Статус: " + (depositResult ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (depositResult) {
-            System.out.println("Текущий баланс: " + acc1.getBalance() + " руб.");
+        System.out.println("---Задание 1.3 Проверка строки---");
+
+        System.out.println("Проверка NOT_NULL_AND_NOT_EMPTY:");
+        System.out.println("  'Java' → " + PredicateExamples.NOT_NULL_AND_NOT_EMPTY.test("Java"));
+        System.out.println("  '' → " + PredicateExamples.NOT_NULL_AND_NOT_EMPTY.test(""));
+        System.out.println("  null → " + PredicateExamples.NOT_NULL_AND_NOT_EMPTY.test(null));
+
+        System.out.println("\nПроверка STARTS_J_OR_N_ENDS_A:");
+        System.out.println("  'JAVA' → " + PredicateExamples.STARTS_J_OR_N_ENDS_A.test("JAVA"));
+        System.out.println("  'NOVA' → " + PredicateExamples.STARTS_J_OR_N_ENDS_A.test("NOVA"));
+        System.out.println("  'MIKA' → " + PredicateExamples.STARTS_J_OR_N_ENDS_A.test("MIKA"));
+
+        System.out.println("---Задание 1.4 Лямбда выражение для HeavyBox---");
+
+        HeavyBox heavyBox = new HeavyBox(25);
+        Consumer<HeavyBox> ship = b ->
+                System.out.println("Отгрузили ящик с весом " + b.getWeight());
+
+        Consumer<HeavyBox> send = b ->
+                System.out.println("Отправляем ящик с весом " + b.getWeight());
+
+        Consumer<HeavyBox> process = ship.andThen(send);
+        process.accept(heavyBox);
+
+        System.out.println("---Задание 1.5 Лямбда для Function---");
+        Function<Integer, String> checkNumber = n -> {
+            if (n > 0) return "Положительное число";
+            else if (n < 0) return "Отрицательное число";
+            else return "Ноль";
+        };
+
+        System.out.println(checkNumber.apply(10));
+        System.out.println(checkNumber.apply(-7));
+        System.out.println(checkNumber.apply(0));
+
+        System.out.println("---Задание 1.6 Лямбда для Supplier---");
+
+        Supplier<Integer> randomSupplier = () -> new Random().nextInt(11);
+        for (int i = 0; i < 5; i++) {
+            System.out.println("Случайное число: " + randomSupplier.get());
         }
 
-        boolean withdrawResult1 = acc1.withdraw(500);
-        System.out.println("\nОперация: Снятие наличных");
-        System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Сумма: 500 руб.");
-        System.out.println("Статус: " + (withdrawResult1 ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (withdrawResult1) {
-            System.out.println("Текущий баланс: " + acc1.getBalance() + " руб.");
-        }
+        System.out.println("---Задание 2.1 Кастомная аннотация @DeprecatedEx---");
+        System.out.println("--- Проверка аннотации @DeprecatedEx ---");
+        DeprecatedExInspector.inspect(OldService.class);
 
-        boolean transferResult = acc1.transfer(acc2, 300);
-        System.out.println("\nОперация: Перевод между счетами");
-        System.out.println("Отправитель: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Получатель: " + acc2.getNumber() + " (Розалия)");
-        System.out.println("Сумма: 300 руб.");
-        System.out.println("Статус: " + (transferResult ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (transferResult) {
-            System.out.println("Баланс Светланы: " + acc1.getBalance() + " руб.");
-            System.out.println("Баланс Розалии: " + acc2.getBalance() + " руб.");
-        }
+        System.out.println("---Задание 2.2 Кастомная сериализация в JSON с аннотацией @JsonField ---");
+        Person p = new Person(
+                "Иван",
+                17,
+                true,
+                Arrays.asList("java", "oop", "school"),
+                "debug-only"
+        );
 
-        boolean withdrawResult2 = acc1.withdraw(500);
-        System.out.println("\nОперация: Снятие наличных");
-        System.out.println("Счет: " + acc1.getNumber() + " (Светлана)");
-        System.out.println("Сумма: 500 руб.");
-        System.out.println("Статус: " + (withdrawResult2 ? "УСПЕШНО" : "ОТКЛОНЕНО"));
-        if (!withdrawResult2) {
-            System.out.println("Причина: недостаточно средств");
-            System.out.println("Доступно: " + acc1.getBalance() + " руб.");
-        }
-
-        System.out.println("\n--- ИТОГОВОЕ СОСТОЯНИЕ ---");
-        System.out.println(acc1);
-        System.out.println(acc2);
-
-        System.out.println("\n--- ПРОВЕРКА СРАВНЕНИЯ ОБЪЕКТОВ ---");
-        BankAccount acc3 = new BankAccount("Светлана");
-        BankAccount acc4 = new BankAccount("Светлана");
-
-        System.out.println("Номера счетов для сравнения:");
-        System.out.println("acc3: " + acc3.getNumber());
-        System.out.println("acc4: " + acc4.getNumber());
-
-        System.out.println("\nРезультаты сравнения:");
-        System.out.println("acc1.equals(acc1): " + acc1.equals(acc1));
-        System.out.println("acc1.equals(acc3): " + acc1.equals(acc3));
-        System.out.println("acc3.equals(acc4): " + acc3.equals(acc4));
-
-        System.out.println("\nХеш-коды:");
-        System.out.println("acc3: " + acc3.hashCode());
-        System.out.println("acc4: " + acc4.hashCode());
+        String json = JsonSerializer.toJson(p);
+        System.out.println(json);
     }
 }
